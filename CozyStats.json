@@ -1,0 +1,14 @@
+{
+  "id": "cozystats",
+  "name": "Cozy Stats",
+  "author": ["NoxZet"],
+  "display_name": "Cozy Stats",
+  "description": "Automatically records every played hand and allows viewing of all past runs in the Run History tab\n\nSpecial thanks to GoombaNL",
+  "prefix": "cozystats",
+  "main_file": "main.lua",
+  "priority": 0,
+  "badge_colour": "684296",
+  "badge_text_colour": "CFC2FF",
+  "version": "1.0",
+  "dependencies": []
+}

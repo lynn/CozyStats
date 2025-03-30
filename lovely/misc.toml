@@ -1,0 +1,22 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 1
+
+## when elements are redrawn, the shrinking is done on the original scale property
+## this means cumulation of shrinking and loss of original scale
+## we need to store and use the original scale while detecting external changes
+[[patches]]
+[patches.pattern]
+target = 'engine/ui.lua'
+pattern = '''                        if v.config and v.config.scale then v.config.scale = v.config.scale*fac end'''
+match_indent = false
+position = 'at'
+payload = '''                        if v.config and v.config.scale then
+                            -- if last_scaled_scale was never set or it was changed externally
+                            if v.config.scale ~= v.config.last_scaled_scale then
+                                v.config.original_scale = v.config.scale
+                            end
+                            v.config.scale = v.config.original_scale*fac
+                            v.config.last_scaled_scale = v.config.scale
+                        end'''
