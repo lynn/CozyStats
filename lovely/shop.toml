@@ -1,0 +1,45 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 1
+
+## Hook into shop purchases - right after money is deducted
+[[patches]]
+[patches.pattern]
+target = 'functions/button_callbacks.lua'
+pattern = '''          play_sound('card1')
+          inc_career_stat('c_shop_dollars_spent', c1.cost)
+          if c1.cost ~= 0 then
+            ease_dollars(-c1.cost)
+          end'''
+match_indent = true
+position = 'after'
+payload = '''
+          if CozyStats then CozyStats.record_purchase(c1, c1.cost) end
+'''
+
+## Hook into card sales - after money is given
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+pattern = '''        ease_dollars(self.sell_cost)'''
+match_indent = true
+position = 'after'
+payload = '''
+if CozyStats then CozyStats.record_sale(self, self.sell_cost) end
+'''
+
+## Hook into shop rerolls - after cost is charged
+[[patches]]
+[patches.pattern]
+target = 'functions/button_callbacks.lua'
+pattern = '''    if G.GAME.current_round.reroll_cost > 0 then
+      inc_career_stat('c_shop_dollars_spent', G.GAME.current_round.reroll_cost)
+      inc_career_stat('c_shop_rerolls', 1)
+      ease_dollars(-G.GAME.current_round.reroll_cost)
+    end'''
+match_indent = true
+position = 'after'
+payload = '''
+if CozyStats then CozyStats.record_reroll(G.GAME.current_round.reroll_cost) end
+'''

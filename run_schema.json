@@ -1,0 +1,231 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Balatro CozyStats Run Data",
+  "description": "Schema for Balatro game run data exported by CozyStats mod",
+  "type": "object",
+  "required": ["name", "back", "seed", "ante_reached", "high_score", "antes"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Display name of the run including deck name and run number (e.g., 'Abandoned #5')"
+    },
+    "back": {
+      "type": "string",
+      "description": "Key identifier for the deck back used (e.g., 'b_abandoned', 'b_checkered')"
+    },
+    "seed": {
+      "type": "string",
+      "description": "Game seed for reproducibility (8 character alphanumeric)"
+    },
+    "ante_reached": {
+      "type": "integer",
+      "description": "Highest ante number reached in this run (1-8 for normal runs, 9+ for endless)",
+      "minimum": 1
+    },
+    "high_score": {
+      "type": "integer",
+      "description": "Highest single hand score achieved during the run",
+      "minimum": 0
+    },
+    "antes": {
+      "type": "array",
+      "description": "Array of ante records, indexed from 1",
+      "items": {
+        "$ref": "#/definitions/ante"
+      }
+    }
+  },
+  "definitions": {
+    "ante": {
+      "type": "object",
+      "required": ["blinds", "shop_events"],
+      "properties": {
+        "blinds": {
+          "type": "array",
+          "description": "Blind records for this ante (typically 3: small, big, boss)",
+          "items": {
+            "$ref": "#/definitions/blind"
+          }
+        },
+        "shop_events": {
+          "type": "array",
+          "description": "Shop actions taken during this ante",
+          "items": {
+            "$ref": "#/definitions/shop_event"
+          }
+        }
+      }
+    },
+    "blind": {
+      "type": "object",
+      "required": ["blind", "hands"],
+      "properties": {
+        "blind": {
+          "type": "string",
+          "description": "Blind key identifier (e.g., 'bl_small', 'bl_big', 'bl_hook', 'bl_pillar')"
+        },
+        "hands": {
+          "type": "array",
+          "description": "Hand-by-hand play records for this blind",
+          "items": {
+            "$ref": "#/definitions/hand"
+          }
+        }
+      }
+    },
+    "hand": {
+      "type": "object",
+      "required": ["score", "jokers", "played", "held"],
+      "properties": {
+        "score": {
+          "type": "object",
+          "required": ["mult", "chip", "score", "hand", "lvl"],
+          "properties": {
+            "mult": {
+              "type": "number",
+              "description": "Final multiplier for this hand"
+            },
+            "chip": {
+              "type": "number",
+              "description": "Final chip count for this hand"
+            },
+            "score": {
+              "type": "integer",
+              "description": "Total score (mult × chip)"
+            },
+            "hand": {
+              "type": "string",
+              "description": "Poker hand type (e.g., 'Pair', 'Flush', 'High Card')"
+            },
+            "lvl": {
+              "type": "integer",
+              "description": "Level of this hand type",
+              "minimum": 1
+            }
+          }
+        },
+        "jokers": {
+          "type": "array",
+          "description": "Active jokers during this hand",
+          "items": {
+            "$ref": "#/definitions/joker_card"
+          }
+        },
+        "played": {
+          "type": "array",
+          "description": "Cards played and scored in this hand",
+          "items": {
+            "$ref": "#/definitions/playing_card"
+          }
+        },
+        "held": {
+          "type": "array",
+          "description": "Cards held in hand (not played)",
+          "items": {
+            "$ref": "#/definitions/playing_card"
+          }
+        }
+      }
+    },
+    "shop_event": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": ["purchase", "sell", "reroll"],
+          "description": "Type of shop action"
+        },
+        "card": {
+          "$ref": "#/definitions/card",
+          "description": "Card involved in purchase/sale (not present for rerolls)"
+        },
+        "card_type": {
+          "type": "string",
+          "enum": ["joker", "playing_card", "planet", "tarot", "spectral", "voucher", "booster"],
+          "description": "Type of card purchased/sold"
+        },
+        "cost": {
+          "type": "integer",
+          "description": "Cost of purchase or reroll",
+          "minimum": 0
+        },
+        "value": {
+          "type": "integer",
+          "description": "Sell value received",
+          "minimum": 0
+        }
+      }
+    },
+    "playing_card": {
+      "type": "object",
+      "required": ["f"],
+      "properties": {
+        "f": {
+          "type": "string",
+          "pattern": "^[SHDC]_[A2-9TJQK]$",
+          "description": "Card face (e.g., 'S_A' = Ace of Spades, 'H_K' = King of Hearts)"
+        },
+        "m": {
+          "type": "string",
+          "description": "Enhancement modifier key (e.g., 'm_bonus', 'm_mult', 'm_steel')"
+        },
+        "e": {
+          "type": "string",
+          "enum": ["e_foil", "e_holo", "e_polychrome", "e_negative"],
+          "description": "Edition type"
+        },
+        "s": {
+          "type": "string",
+          "enum": ["Red", "Blue", "Purple", "Gold"],
+          "description": "Seal type"
+        },
+        "d": {
+          "type": "integer",
+          "enum": [1],
+          "description": "Debuff flag (1 if debuffed)"
+        },
+        "a": {
+          "type": "object",
+          "description": "Ability differences from default (bonuses, modifications)"
+        }
+      }
+    },
+    "joker_card": {
+      "type": "object",
+      "required": ["k"],
+      "properties": {
+        "k": {
+          "type": "string",
+          "pattern": "^j_",
+          "description": "Joker key identifier (e.g., 'j_joker', 'j_sly', 'j_jolly')"
+        },
+        "e": {
+          "type": "string",
+          "enum": ["e_foil", "e_holo", "e_polychrome", "e_negative"],
+          "description": "Edition type"
+        },
+        "a": {
+          "type": "object",
+          "description": "Ability state (extra counters, modified values)"
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "description": "Generic card (consumable, voucher, or booster)",
+      "required": ["k"],
+      "properties": {
+        "k": {
+          "type": "string",
+          "description": "Card key (e.g., 'c_mercury' for planet, 'c_fool' for tarot, 'v_overstock' for voucher)"
+        },
+        "e": {
+          "type": "string",
+          "enum": ["e_foil", "e_holo", "e_polychrome", "e_negative"],
+          "description": "Edition type"
+        }
+      }
+    }
+  }
+}

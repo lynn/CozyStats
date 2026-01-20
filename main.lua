@@ -125,7 +125,9 @@ CozyStats.include("ui/inject_text_box.lua") -- simplified cozystats custom textb
 
 CozyStats.include("history/fake.lua") -- testing history
 CozyStats.include("history/file.lua") -- save, reset, load run history
+CozyStats.include("history/json_export.lua") -- JSON export functionality
 CozyStats.include("history/recording.lua") -- hooks to write game progress into history
+CozyStats.include("history/shop_recording.lua") -- hooks to write shop events into history
 CozyStats.include("ui/run_history.lua") -- run history
 
 CozyStats.load_run_history(G.SETTINGS.profile)

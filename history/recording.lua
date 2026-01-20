@@ -64,6 +64,13 @@ CozyStats.serialize_card = function(card)
       e = card.edition and card.edition.type or nil,
       a = ability_difference,
     }
+  elseif card.ability.set == 'Planet' or card.ability.set == 'Tarot' or
+         card.ability.set == 'Spectral' or card.ability.set == 'Voucher' or
+         card.ability.set == 'Booster' then
+    return {
+      k = center.key,
+      e = card.edition and card.edition.type or nil,
+    }
   end
 end
 
@@ -121,7 +128,11 @@ CozyStats.get_current_blind_record = function(ante, blind)
     CozyStats.RUN_HISTORY[G.SETTINGS.profile][#CozyStats.RUN_HISTORY[G.SETTINGS.profile]] = CozyStats.get_new_run_record()
   end
   local current_run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][#CozyStats.RUN_HISTORY[G.SETTINGS.profile]]
-  if not current_run.antes[ante] then current_run.antes[ante] = {blinds = {}} end
+  if not current_run.antes[ante] then
+    current_run.antes[ante] = {blinds = {}, shop_events = {}}
+  elseif not current_run.antes[ante].shop_events then
+    current_run.antes[ante].shop_events = {}
+  end
   -- identical key
   if next(current_run.antes[ante].blinds) and current_run.antes[ante].blinds[#current_run.antes[ante].blinds].blind == blind then
     return current_run.antes[ante].blinds[#current_run.antes[ante].blinds]
@@ -159,11 +170,18 @@ CozyStats.hand_finalized = function(mult, chip, scoring_hand, hand_name)
     current_run.high_score = total_score
   end
 
+  -- Update ante_reached to track progression
+  local current_ante = G.GAME.round_resets.ante
+  if current_ante and (not current_run.ante_reached or current_ante > current_run.ante_reached) then
+    current_run.ante_reached = current_ante
+  end
+
   CozyStats.hand_recording = nil -- unused for now
   CozyStats.save_run_history(G.SETTINGS.profile)
 end
 
 CozyStats.run_reset = function()
+  -- JSON export happens in the game over hook, not here
   CozyStats.mark_new_run_record()
   CozyStats.save_run_history(G.SETTINGS.profile)
 end

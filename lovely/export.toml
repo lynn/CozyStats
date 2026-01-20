@@ -1,0 +1,44 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 1
+
+## Hook into game over (loss) to export JSON
+[[patches]]
+[patches.pattern]
+target = 'functions/state_events.lua'
+pattern = '''            if game_over then
+                G.STATE = G.STATES.GAME_OVER'''
+match_indent = true
+position = 'after'
+payload = '''
+                if CozyStats then
+                    if CozyStats.RUN_HISTORY and CozyStats.RUN_HISTORY[G.SETTINGS.profile] then
+                        local current_run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][#CozyStats.RUN_HISTORY[G.SETTINGS.profile]]
+                        if current_run and current_run ~= false then
+                            CozyStats.export_run_to_json(current_run, G.SETTINGS.profile)
+                        end
+                    end
+                end
+'''
+
+## Hook into win condition to export JSON
+[[patches]]
+[patches.pattern]
+target = 'functions/state_events.lua'
+pattern = '''            if G.GAME.round_resets.ante == G.GAME.win_ante and G.GAME.blind:get_type() == 'Boss' then
+                game_won = true
+                G.GAME.won = true
+            end'''
+match_indent = true
+position = 'after'
+payload = '''
+            if game_won and CozyStats then
+                if CozyStats.RUN_HISTORY and CozyStats.RUN_HISTORY[G.SETTINGS.profile] then
+                    local current_run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][#CozyStats.RUN_HISTORY[G.SETTINGS.profile]]
+                    if current_run and current_run ~= false then
+                        CozyStats.export_run_to_json(current_run, G.SETTINGS.profile)
+                    end
+                end
+            end
+'''
