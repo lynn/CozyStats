@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Balatro CozyStats Run Data",
-  "description": "Schema for Balatro game run data exported by CozyStats mod",
+  "title": "Balatro Jokergram Run Data",
+  "description": "Schema for Balatro game run data exported by Jokergram mod",
   "type": "object",
   "required": ["name", "back", "seed", "ante_reached", "high_score", "antes"],
   "properties": {

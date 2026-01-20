@@ -10,14 +10,14 @@ local description_text_localized = {}
 
 create_UIBox_usage = function(args)
   args = args or {}
-  used_cards_per_page = G.SETTINGS.cozystats_compact and COMPACT_COUNT or 10
+  used_cards_per_page = G.SETTINGS.Jokergram_compact and COMPACT_COUNT or 10
   local _type, _set = args[1], args[2]
   used_cards_type = args[1]
   used_cards_set = args[2]
   used_cards_stake = 0
-  used_card_list = CozyStats.get_used_cards()
+  used_card_list = Jokergram.get_used_cards()
 
-  local stake_list = {localize('cozystats_completed_rounds')}
+  local stake_list = {localize('Jokergram_completed_rounds')}
   local max_stake = get_deck_win_stake(nil)
   description_text_localized = {localize('ph_stat_joker')}
   if _type == 'joker_usage' then
@@ -26,7 +26,7 @@ create_UIBox_usage = function(args)
       get_stake_col(i)
       if i <= max_stake then
         local stake_name = localize{type = 'name_text', set = 'Stake', key = v.key}
-        table.insert(description_text_localized, localize('cozystats_used_cards_wins') .. stake_name .. localize('cozystats_used_cards_wins2'))
+        table.insert(description_text_localized, localize('Jokergram_used_cards_wins') .. stake_name .. localize('Jokergram_used_cards_wins2'))
         table.insert(stake_list, stake_name)
       end
     end
@@ -61,7 +61,7 @@ create_UIBox_usage = function(args)
         {n=G.UIT.O, config={id = 'used_cards_pager', object = Moveable()}}
       }},
       {n=G.UIT.C, nodes={ -- compact checkbox
-        create_toggle({label = localize('cozystats_compact'), callback=CozyStats.switch_compact, ref_table = G.SETTINGS, ref_value = 'cozystats_compact'})
+        create_toggle({label = localize('Jokergram_compact'), callback=Jokergram.switch_compact, ref_table = G.SETTINGS, ref_value = 'Jokergram_compact'})
       }}
     }}
   }}
@@ -69,15 +69,15 @@ create_UIBox_usage = function(args)
   return t
 end
 
-CozyStats.switch_compact = function(is_compact)
-  used_cards_per_page = G.SETTINGS.cozystats_compact and COMPACT_COUNT or 10
+Jokergram.switch_compact = function(is_compact)
+  used_cards_per_page = G.SETTINGS.Jokergram_compact and COMPACT_COUNT or 10
   G.FUNCS.change_used_cards_stake{cycle_config = {current_option = used_cards_stake + 1}}
 end
 
 G.FUNCS.change_used_cards_stake = function(args)
   if not args or not args.cycle_config then return end
   used_cards_stake = args.cycle_config.current_option - 1
-  CozyStats.emplace_overlay_object('used_cards_description', function(description)
+  Jokergram.emplace_overlay_object('used_cards_description', function(description)
     description.config.object = UIBox{
       definition = {n=G.UIT.ROOT, config = {colour = G.C.CLEAR, minh = 0.5, padding = 0.1, align = "cm"}, nodes={
         {n=G.UIT.B, config={w=0.2,h=0.2,r =0.1,colour = G.C.FILTER}}, -- square
@@ -86,11 +86,11 @@ G.FUNCS.change_used_cards_stake = function(args)
       config = {offset = {x=0,y=0}, align = "cm", padding = 0.1, colour = G.C.CLEAR, parent = description}
     }
   end)
-  CozyStats.emplace_overlay_object('used_cards_pager', function(pager)
-    used_card_list = CozyStats.get_used_cards()
+  Jokergram.emplace_overlay_object('used_cards_pager', function(pager)
+    used_card_list = Jokergram.get_used_cards()
     pager.config.object = UIBox{
       definition = {n=G.UIT.ROOT, config={align = "cm", colour = G.C.CLEAR}, nodes={create_option_cycle({ -- page buttons
-        scale = 0.9, h = 0.3, w = 3.5, options = CozyStats.get_page_name_table(math.ceil(#used_card_list / used_cards_per_page)),
+        scale = 0.9, h = 0.3, w = 3.5, options = Jokergram.get_page_name_table(math.ceil(#used_card_list / used_cards_per_page)),
         cycle_shoulders = true, opt_callback = 'change_used_cards_page', current_option = 1,
         colour = G.C.RED, no_pips = true, focus_args = {snap_to = true}
       })}},
@@ -102,15 +102,15 @@ end
 
 G.FUNCS.change_used_cards_page = function(args)
   if not args or not args.cycle_config then return end
-  CozyStats.emplace_overlay_object('histogram_area', function(histogram_area)
+  Jokergram.emplace_overlay_object('histogram_area', function(histogram_area)
     histogram_area.config.object = UIBox{
-      definition = CozyStats.get_used_histogram(args.cycle_config.current_option - 1, used_card_list),
+      definition = Jokergram.get_used_histogram(args.cycle_config.current_option - 1, used_card_list),
       config = {offset = {x=0,y=0}, align = 'cm', parent = histogram_area}
     }
   end)
 end
 
-CozyStats.get_used_cards = function()
+Jokergram.get_used_cards = function()
   local used_cards = {}
   for k, v in pairs(G.PROFILES[G.SETTINGS.profile][used_cards_type]) do
     if G.P_CENTERS[k] then
@@ -147,11 +147,11 @@ CozyStats.get_used_cards = function()
   return used_cards
 end
 
-CozyStats.get_used_histogram = function(page, used_cards)
-  return G.SETTINGS.cozystats_compact and CozyStats.get_used_histogram_compact(page, used_cards) or CozyStats.get_used_histogram_graph(page, used_cards)
+Jokergram.get_used_histogram = function(page, used_cards)
+  return G.SETTINGS.Jokergram_compact and Jokergram.get_used_histogram_compact(page, used_cards) or Jokergram.get_used_histogram_graph(page, used_cards)
 end
 
-CozyStats.get_used_histogram_compact = function(page, used_cards)
+Jokergram.get_used_histogram_compact = function(page, used_cards)
   local histograms = {}
   local max_amt = 0
   for i = 1, #used_cards do
@@ -192,7 +192,7 @@ CozyStats.get_used_histogram_compact = function(page, used_cards)
   return {n=G.UIT.ROOT, config={align = "cm", padding = 0.1, colour = G.C.CLEAR}, nodes=histograms}
 end
 
-CozyStats.get_used_histogram_graph = function(page, used_cards)
+Jokergram.get_used_histogram_graph = function(page, used_cards)
   local histograms = {}
   local max_amt = 0
   for i = 1, #used_cards do
@@ -207,7 +207,7 @@ CozyStats.get_used_histogram_graph = function(page, used_cards)
       local cardarea = CardArea(
         G.ROOM.T.x + 0.2*G.ROOM.T.w/2,G.ROOM.T.h,
         G.CARD_W*0.7,
-        G.CARD_H*0.7, 
+        G.CARD_H*0.7,
         {card_limit = 2, type = 'title', highlight_limit = 0})
       cardarea:emplace(card)
       local display_count = used_cards_stake > 0 and v.count .. ' (' .. (v.exact_count or 0) .. ')' or v.count

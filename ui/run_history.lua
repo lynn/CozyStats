@@ -22,7 +22,7 @@ local current_hand_info_table = {
 -- TODO ante 0 and skipped antes?
 
 G.FUNCS.slide_in_run_history = function()
-  --CozyStats.init_fake_history() -- debug testing values
+  --Jokergram.init_fake_history() -- debug testing values
   if G.STATE ~= G.STATES.MENU then return end
   -- slide out regular main menu!
   G.MAIN_MENU_UI.alignment.offset.y = 10
@@ -47,9 +47,9 @@ G.FUNCS.slide_in_run_history = function()
     ease_value(G.SPLASH_LOGO, 'dissolve', 1, nil, nil, nil, 1.5)
   end
   is_main_menu_shown = false
-  CozyStats.create_run_history()
-  CozyStats.run_history.alignment.offset.y = -0.2
-  CozyStats.run_history:align_to_major()
+  Jokergram.create_run_history()
+  Jokergram.run_history.alignment.offset.y = -0.2
+  Jokergram.run_history:align_to_major()
 end
 
 G.FUNCS.slide_out_run_history = function()
@@ -70,9 +70,9 @@ G.FUNCS.slide_out_run_history = function()
     ease_value(G.SPLASH_LOGO, 'dissolve', -1, nil, nil, nil, 1.5)
   end
   is_main_menu_shown = true
-  if CozyStats.run_history then
-    CozyStats.run_history.alignment.offset.y = -13
-    CozyStats.run_history:align_to_major()
+  if Jokergram.run_history then
+    Jokergram.run_history.alignment.offset.y = -13
+    Jokergram.run_history:align_to_major()
   end
 end
 
@@ -82,35 +82,35 @@ local PAGER_BUTTON_COLOR = G.C.RED
 local PAGER_TEXT_SIZE = 0.54
 
 -- Creates the whole history window, prepared with empty objects for selecting a run
-CozyStats.create_run_history = function()
-  if CozyStats.run_history then
-    CozyStats.run_history:remove()
+Jokergram.create_run_history = function()
+  if Jokergram.run_history then
+    Jokergram.run_history:remove()
   end
   chosen_run = nil
   current_hand_info_table.active = false -- Set to true once filled by run_list_choose
-  run_count = CozyStats.RUN_HISTORY and CozyStats.RUN_HISTORY[G.SETTINGS.profile] and #CozyStats.RUN_HISTORY[G.SETTINGS.profile] or 0
-  if run_count > 0 and not CozyStats.RUN_HISTORY[G.SETTINGS.profile][#CozyStats.RUN_HISTORY[G.SETTINGS.profile]] then
+  run_count = Jokergram.RUN_HISTORY and Jokergram.RUN_HISTORY[G.SETTINGS.profile] and #Jokergram.RUN_HISTORY[G.SETTINGS.profile] or 0
+  if run_count > 0 and not Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]] then
     run_count = run_count - 1
   end
-  CozyStats.run_history_jokers = CardArea(0,0,
+  Jokergram.run_history_jokers = CardArea(0,0,
     10*CARD_SCALE,
     G.CARD_H*CARD_SCALE,
     {card_w = CARD_SCALE*G.CARD_W, type = 'title_2', highlight_limit = 0})
-  CozyStats.run_history_played = CardArea(0,0,
+  Jokergram.run_history_played = CardArea(0,0,
     10*CARD_SCALE,
     G.CARD_H*CARD_SCALE,
     {card_w = CARD_SCALE*G.CARD_W, type = 'play', highlight_limit = 0, card_limit = 5})
-  CozyStats.run_history_held = CardArea(0,0,
+  Jokergram.run_history_held = CardArea(0,0,
     10*CARD_SCALE,
     G.CARD_H*CARD_SCALE,
     {card_w = CARD_SCALE*G.CARD_W, type = 'title_2', highlight_limit = 0})
-  CozyStats.run_history = UIBox{
+  Jokergram.run_history = UIBox{
     definition = {
       n=G.UIT.ROOT, config = {align = "cm",colour = mix_colours(G.C.CLEAR, G.C.BLACK, 0.7), minw=20.4, minh=12, r=0.3, padding=0.2}, nodes={
         -- Left box (paging/selection)
         {n=G.UIT.C, config={align = "tm", minw=4.4, minh=11.6, colour = G.C.L_BLACK, r=0.3, padding=0.2}, nodes={
           {n=G.UIT.R, config={align = "cm", padding=0.2}, nodes={
-            {n=G.UIT.T, config={text=localize('cozystats_run_history'), colour = G.C.WHITE, scale = 0.55, shadow = true}}}},
+            {n=G.UIT.T, config={text=localize('Jokergram_run_history'), colour = G.C.WHITE, scale = 0.55, shadow = true}}}},
           {n=G.UIT.R, config={align = "cm"}, nodes={
             UIBox_button({id = "run_history_back", minh = 0.75, minw = 4, col = true, button = "slide_out_run_history",
               colour = G.C.ORANGE, label = {localize('b_back')}, scale = 0.45})}},
@@ -119,7 +119,7 @@ CozyStats.create_run_history = function()
           }},
           {n=G.UIT.R, config={align = "cm"}, nodes={
             {n=G.UIT.C, config={align = "cm"}, nodes={create_option_cycle({ -- page buttons
-              scale = 0.8, h = 0.5, w = 3.2, options = CozyStats.get_page_name_table(math.ceil(run_count / RUNS_PER_PAGE)),
+              scale = 0.8, h = 0.5, w = 3.2, options = Jokergram.get_page_name_table(math.ceil(run_count / RUNS_PER_PAGE)),
               opt_callback = 'create_run_list_page', current_option = 1,
               colour = G.C.RED, no_pips = true
           })}}}}
@@ -135,33 +135,33 @@ CozyStats.create_run_history = function()
             {n=G.UIT.C, config={minw=0.1, minh=0.1}},
             {n=G.UIT.C, config={align = "cm"}, nodes={
               {n=G.UIT.R, config={align = "cm", minw=14.6, minh=0.8, func='update_run_hand_pager', colour = G.C.BLACK, r = 0.1, emboss = 0.04}, nodes={
-                CozyStats.create_hand_pager_button('ante_l', '<'),
-                CozyStats.create_hand_pager_text('ante', 2.5),
-                CozyStats.create_hand_pager_button('ante_r', '>'),
+                Jokergram.create_hand_pager_button('ante_l', '<'),
+                Jokergram.create_hand_pager_text('ante', 2.5),
+                Jokergram.create_hand_pager_button('ante_r', '>'),
                 {n=G.UIT.C, config={minw=0.3, minh=0.1}},
-                CozyStats.create_hand_pager_button('blind_l', '<'),
-                CozyStats.create_hand_pager_text('blind', 2.5),
-                CozyStats.create_hand_pager_button('blind_r', '>'),
+                Jokergram.create_hand_pager_button('blind_l', '<'),
+                Jokergram.create_hand_pager_text('blind', 2.5),
+                Jokergram.create_hand_pager_button('blind_r', '>'),
                 {n=G.UIT.C, config={minw=0.3, minh=0.1}},
-                CozyStats.create_hand_pager_button('hand_l', '<'),
-                CozyStats.create_hand_pager_text('hand', 2.5),
-                CozyStats.create_hand_pager_button('hand_r', '>')
+                Jokergram.create_hand_pager_button('hand_l', '<'),
+                Jokergram.create_hand_pager_text('hand', 2.5),
+                Jokergram.create_hand_pager_button('hand_r', '>')
               }}
             }},
             {n=G.UIT.C, config={minw=0.1, minh=0.1}}
           }},
           -- Hand
           {n=G.UIT.R, config={align = "tm", minw=14.8, minh=8, padding=0.2}, nodes={
-            CozyStats.get_run_hand_info_box(), -- hand score - no values are input as this reads from current_hand_info_table and functions
+            Jokergram.get_run_hand_info_box(), -- hand score - no values are input as this reads from current_hand_info_table and functions
             {n=G.UIT.C, config={id="hand_card_container", align = "tm", minw=10.3, minh=8, r = 0.1, emboss = 0.04}, nodes={ -- hand cards (jokers, played, held)
               {n=G.UIT.R, config={align = "cm", minw=10.3, minh=G.CARD_H*CARD_SCALE + 0.2}, nodes={ -- jokers
-                {n=G.UIT.O, config={object=CozyStats.run_history_jokers}}
+                {n=G.UIT.O, config={object=Jokergram.run_history_jokers}}
               }},
               {n=G.UIT.R, config={align = "cm", minw=10.3, minh=G.CARD_H*CARD_SCALE + 0.2}, nodes={ -- played cards
-                {n=G.UIT.O, config={object=CozyStats.run_history_played}}
+                {n=G.UIT.O, config={object=Jokergram.run_history_played}}
               }},
               {n=G.UIT.R, config={align = "cm", minw=10.3, minh=G.CARD_H*CARD_SCALE + 0.2}, nodes={ -- held cards
-                {n=G.UIT.O, config={object=CozyStats.run_history_held}}
+                {n=G.UIT.O, config={object=Jokergram.run_history_held}}
               }}
             }}
           }}
@@ -174,13 +174,13 @@ CozyStats.create_run_history = function()
   G.FUNCS.create_run_list_page{cycle_config = {current_option = 1}}
 end
 
-CozyStats.create_hand_pager_text = function(parameter, minw)
+Jokergram.create_hand_pager_text = function(parameter, minw)
   return {n=G.UIT.C, config={cozy_parameter = parameter, align = "cm", minw = minw}, nodes={
     {n=G.UIT.O, config={object = DynaText({string = {{ref_table = paging_table, ref_value = parameter}}, colours = {G.C.ORANGE}, shadow = true, float = true, scale = PAGER_TEXT_SIZE*0.9})}}
   }}
 end
 
-CozyStats.create_hand_pager_button = function(parameter, text)
+Jokergram.create_hand_pager_button = function(parameter, text)
   return {n=G.UIT.C, config={cozy_parameter = parameter, align = "cm", r = 0.1, minw = PAGER_BUTTON_SIZE, hover = true, colour = PAGER_BUTTON_COLOR, shadow = true, button = 'run_hand_pager_button'}, nodes={
     {n=G.UIT.T, config={text = text, scale = PAGER_TEXT_SIZE, colour = G.C.UI.TEXT_LIGHT}}
   }}
@@ -188,7 +188,7 @@ end
 
 G.FUNCS.run_hand_pager_button = function(e)
   local parameter = e.config.cozy_parameter
-  local run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
+  local run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
   if not run or chosen_play.ante_count == 0 then return end
   for _, type in ipairs({
     {name='ante', id_name='ante_id', count=#chosen_play.ante_names, reset=function() chosen_play.blind=1; chosen_play.hand=1 end},
@@ -217,13 +217,13 @@ G.FUNCS.run_hand_pager_button = function(e)
       end
     end
   end
-  CozyStats.run_set_play()
+  Jokergram.run_set_play()
 end
 
 G.FUNCS.update_run_hand_pager = function(e)
-  e.states.visible = not not (CozyStats.get_current_history_hand()) -- if we can get it from history, we're in valid state
+  e.states.visible = not not (Jokergram.get_current_history_hand()) -- if we can get it from history, we're in valid state
   if e.states.visible then
-    local run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
+    local run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
     paging_table.ante = localize('k_ante')..' '..chosen_play.ante..'/'..chosen_play.ante_max
     paging_table.blind = localize('k_run_history_blind')..' '..chosen_play.blind..'/'..#run.antes[chosen_play.ante].blinds
     paging_table.hand = localize('k_run_history_hand')..' '..chosen_play.hand..'/'..#run.antes[chosen_play.ante].blinds[chosen_play.blind].hands
@@ -233,10 +233,10 @@ end
 local HAND_INFO_BOX_SCALE = 0.79
 
 -- Scores and played hand in Balatro's blue X red style
-CozyStats.get_run_hand_info_box = function()
+Jokergram.get_run_hand_info_box = function()
   -- some hardcoded scales don't matter because they are set in set_current_hand_info_prop_func
   return {n=G.UIT.C, config={align = "cm", id = 'hand_text_area', func = 'update_run_hand_info_box', colour = G.C.BLACK, r = 0.1, emboss = 0.04, padding = 0.03 * HAND_INFO_BOX_SCALE, minw=4.1}, nodes={
-    {n=G.UIT.R, config={align = "cm", minh = 1.1 * HAND_INFO_BOX_SCALE}, nodes={      
+    {n=G.UIT.R, config={align = "cm", minh = 1.1 * HAND_INFO_BOX_SCALE}, nodes={
       {n=G.UIT.O, config={id = 'score_text', object = DynaText({string = {{ref_table = current_hand_info_table, ref_value = "score_text"}}, colours = {G.C.UI.TEXT_LIGHT}, shadow = true, float = true, scale = 0.9})}},
     }},
     {n=G.UIT.R, config={align = "cm", minh = 1.1 * HAND_INFO_BOX_SCALE}, nodes={
@@ -263,23 +263,23 @@ G.FUNCS.update_run_hand_info_box = function(e)
   e.states.visible = current_hand_info_table.active and true or false
 end
 
-CozyStats.set_current_hand_info_prop_func = function(id, text, callback) -- helper
-  local uie = CozyStats.run_history:get_UIE_by_ID(id)
+Jokergram.set_current_hand_info_prop_func = function(id, text, callback) -- helper
+  local uie = Jokergram.run_history:get_UIE_by_ID(id)
   current_hand_info_table[id] = text
   callback(uie.config, text)
   if uie.config.object then uie.config.object:update_text() end
 end
 
 -- Sets localized text and scales/color
-CozyStats.set_current_hand_info = function(hand)
+Jokergram.set_current_hand_info = function(hand)
   -- hand level coloring
-  CozyStats.set_current_hand_info_prop_func('hand_level',
+  Jokergram.set_current_hand_info_prop_func('hand_level',
     ' '..localize('k_lvl')..tostring(hand.score.lvl or '?'),
     function(config)
       config.colour = G.C.HAND_LEVELS[type(hand.score.lvl) == 'number' and math.min(hand.score.lvl, 7) or 1]
   end)
   -- hand name size
-  CozyStats.set_current_hand_info_prop_func('hand_name',
+  Jokergram.set_current_hand_info_prop_func('hand_name',
     localize(hand.score.hand, 'poker_hands'),
     function(config, localized_hand)
       if localized_hand:len() >= 13 then
@@ -294,7 +294,7 @@ CozyStats.set_current_hand_info = function(hand)
     {id='mult_text', field='mult', scale=0.9, max=1000},
     {id='score_text', field='score', scale=0.95, max=100000000},
   }) do
-    CozyStats.set_current_hand_info_prop_func(v.id,
+    Jokergram.set_current_hand_info_prop_func(v.id,
       number_format(hand.score[v.field]),
       function(config)
         config.object.scale = scale_number(hand.score[v.field], v.scale * HAND_INFO_BOX_SCALE, v.max)
@@ -307,13 +307,13 @@ G.FUNCS.create_run_list_page = function(args)
   if not args or not args.cycle_config then return end
   last_list_page_input = args
   local page = args.cycle_config.current_option - 1
-  CozyStats.emplace_ui_object('run_list_page', function(list_page)
+  Jokergram.emplace_ui_object('run_list_page', function(list_page)
     local run_rows = {}
-    if CozyStats.RUN_HISTORY and CozyStats.RUN_HISTORY[G.SETTINGS.profile] then
+    if Jokergram.RUN_HISTORY and Jokergram.RUN_HISTORY[G.SETTINGS.profile] then
       for i = 0, RUNS_PER_PAGE - 1 do
         local run_i = run_count - i - page * RUNS_PER_PAGE
-        if run_i >= 1 and CozyStats.RUN_HISTORY[G.SETTINGS.profile][run_i] then
-          local run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][run_i]
+        if run_i >= 1 and Jokergram.RUN_HISTORY[G.SETTINGS.profile][run_i] then
+          local run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][run_i]
           table.insert(run_rows, {n=G.UIT.R, config={align = "cm", padding=0.1}, nodes={
             UIBox_button({id = run_i, col = true, label = {run.name}, button = 'run_list_choose',
               colour = G.C.BLUE, minw = 4, scale = 0.4, minh = 0.65})
@@ -328,27 +328,27 @@ G.FUNCS.create_run_list_page = function(args)
       config = {offset = {x=0,y=0}, align = 'cm', parent = list_page}
     }
     list_page.UIBox:recalculate()
-  end, CozyStats.run_history)
+  end, Jokergram.run_history)
 end
 
 -- SET CHOSEN RUN
 G.FUNCS.run_list_choose = function(e)
-  if CozyStats.run_history and CozyStats.RUN_HISTORY and CozyStats.RUN_HISTORY[G.SETTINGS.profile] and CozyStats.RUN_HISTORY[G.SETTINGS.profile][e.config.id] then
+  if Jokergram.run_history and Jokergram.RUN_HISTORY and Jokergram.RUN_HISTORY[G.SETTINGS.profile] and Jokergram.RUN_HISTORY[G.SETTINGS.profile][e.config.id] then
     chosen_run = e.config.id
-    local run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
-    chosen_play.ante_names = CozyStats.table_keys(run.antes)
+    local run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
+    chosen_play.ante_names = Jokergram.table_keys(run.antes)
     chosen_play.ante_max = chosen_play.ante_names[#chosen_play.ante_names] or 1
     chosen_play.ante = chosen_play.ante_names[1] or 1
     chosen_play.ante_id = 1; chosen_play.blind = 1; chosen_play.hand = 1
     -- run header
-    CozyStats.emplace_ui_object('run_header', function(header)
+    Jokergram.emplace_ui_object('run_header', function(header)
       header.config.object = UIBox{
         definition = {n=G.UIT.ROOT, config={id="run_header_def_root", colour=G.C.CLEAR, align = "tm", margin=0.1}, nodes={
           {n=G.UIT.R, config={align = "tm", padding=0.1}, nodes={
             {n=G.UIT.C, config={align = "cm"}, nodes={
-              CozyStats.create_text_input{ref_table = run, ref_value = 'name', minw=3, colour = G.C.BLUE, text_scale = 0.45, callback = function()
+              Jokergram.create_text_input{ref_table = run, ref_value = 'name', minw=3, colour = G.C.BLUE, text_scale = 0.45, callback = function()
                 G.FUNCS.create_run_list_page(last_list_page_input)
-                CozyStats.save_run_history(G.SETTINGS.profile)
+                Jokergram.save_run_history(G.SETTINGS.profile)
               end}
             }},
             {n=G.UIT.C, config={minw=0.2}},
@@ -364,42 +364,42 @@ G.FUNCS.run_list_choose = function(e)
         config = {offset = {x=0,y=0}, align = 'cm', parent = header}
       }
       header.UIBox:recalculate()
-    end, CozyStats.run_history)
-    CozyStats.run_set_play()
+    end, Jokergram.run_history)
+    Jokergram.run_set_play()
   else
     chosen_run = nil
   end
 end
 
 -- Called when choosing run or switching paging (ante/blind/hand)
-CozyStats.run_set_play = function()
+Jokergram.run_set_play = function()
   -- load scores
-  local hand = CozyStats.get_current_history_hand()
+  local hand = Jokergram.get_current_history_hand()
   current_hand_info_table.active = not not hand
   if hand then
-    CozyStats.run_history:get_UIE_by_ID('hand_card_container').config.colour = G.C.BLACK
-    CozyStats.set_current_hand_info(hand)
+    Jokergram.run_history:get_UIE_by_ID('hand_card_container').config.colour = G.C.BLACK
+    Jokergram.set_current_hand_info(hand)
   end
   -- load played cards - we do this with delay as realignment of hand info interferes with animation
   G.E_MANAGER:add_event(Event({trigger = 'after', delay = 0.06, blocking = false, blockable = false, no_delete = true,
     func = (function()
-      CozyStats.run_set_played_cards(); return true
+      Jokergram.run_set_played_cards(); return true
     end)
   }))
 end
 
-CozyStats.run_set_played_cards = function()
-  if CozyStats.run_history_jokers and CozyStats.run_history_played and CozyStats.run_history_held then
-    for i = #CozyStats.run_history_jokers.cards, 1, -1 do -- clear previous
-      CozyStats.run_history_jokers:remove_card(CozyStats.run_history_jokers.cards[i]):remove()
+Jokergram.run_set_played_cards = function()
+  if Jokergram.run_history_jokers and Jokergram.run_history_played and Jokergram.run_history_held then
+    for i = #Jokergram.run_history_jokers.cards, 1, -1 do -- clear previous
+      Jokergram.run_history_jokers:remove_card(Jokergram.run_history_jokers.cards[i]):remove()
     end
-    for i = #CozyStats.run_history_played.cards, 1, -1 do -- clear previous
-      CozyStats.run_history_played:remove_card(CozyStats.run_history_played.cards[i]):remove()
+    for i = #Jokergram.run_history_played.cards, 1, -1 do -- clear previous
+      Jokergram.run_history_played:remove_card(Jokergram.run_history_played.cards[i]):remove()
     end
-    for i = #CozyStats.run_history_held.cards, 1, -1 do -- clear previous
-      CozyStats.run_history_held:remove_card(CozyStats.run_history_held.cards[i]):remove()
+    for i = #Jokergram.run_history_held.cards, 1, -1 do -- clear previous
+      Jokergram.run_history_held:remove_card(Jokergram.run_history_held.cards[i]):remove()
     end
-    local hand = CozyStats.get_current_history_hand()
+    local hand = Jokergram.get_current_history_hand()
     if hand then
       local jokers = hand.jokers or {}
       local played = hand.played or {}
@@ -407,26 +407,26 @@ CozyStats.run_set_played_cards = function()
       for k, v in ipairs(jokers) do
         if G.P_CENTERS[v.k] then -- don't crash on uninstalled jokers
           local card = Card(
-            CozyStats.run_history_jokers.T.x + CozyStats.run_history_jokers.T.w/2,
-            CozyStats.run_history_jokers.T.y,
+            Jokergram.run_history_jokers.T.x + Jokergram.run_history_jokers.T.w/2,
+            Jokergram.run_history_jokers.T.y,
             G.CARD_W*CARD_SCALE, G.CARD_H*CARD_SCALE, nil, G.P_CENTERS[v.k],
             {bypass_discovery_center = true, bypass_discovery_ui = true, bypass_lock=true})
           if v.e then card:set_edition({[v.e] = true}, true, true) end
-          CozyStats.assign_ability(card.ability, v.a, 3)
-          CozyStats.run_history_jokers:emplace(card)
+          Jokergram.assign_ability(card.ability, v.a, 3)
+          Jokergram.run_history_jokers:emplace(card)
         end
       end
       for k, v in ipairs(played) do
-        CozyStats.run_history_played:emplace(CozyStats.create_history_playing_card(v, CozyStats.run_history_played))
+        Jokergram.run_history_played:emplace(Jokergram.create_history_playing_card(v, Jokergram.run_history_played))
       end
       for k, v in ipairs(held) do
-        CozyStats.run_history_held:emplace(CozyStats.create_history_playing_card(v, CozyStats.run_history_held))
+        Jokergram.run_history_held:emplace(Jokergram.create_history_playing_card(v, Jokergram.run_history_held))
       end
     end
   end
 end
 
-CozyStats.create_history_playing_card = function(entry, cardarea)
+Jokergram.create_history_playing_card = function(entry, cardarea)
   local center = entry.m and G.P_CENTERS[entry.m] or G.P_CENTERS.c_base
   local card = Card(
     cardarea.T.x + cardarea.T.w/2,
@@ -436,16 +436,16 @@ CozyStats.create_history_playing_card = function(entry, cardarea)
   if entry.e then card:set_edition({[entry.e] = true}, true, true) end
   if entry.s then card:set_seal(entry.s, true) end
   if entry.d then card.debuff = true end
-  CozyStats.assign_ability(card.ability, entry.a, 3)
+  Jokergram.assign_ability(card.ability, entry.a, 3)
   return card
 end
 
-CozyStats.assign_ability = function(target, ability, depth)
+Jokergram.assign_ability = function(target, ability, depth)
   if ability then
     for ability_k, ability_v in pairs(ability) do
       if type(ability_v) == 'table' and depth and depth > 0 then
         if type(target[ability_k]) ~= 'table' then target[ability_k] = {} end
-        CozyStats.assign_ability(target[ability_k], ability_v, depth - 1)
+        Jokergram.assign_ability(target[ability_k], ability_v, depth - 1)
       elseif ability_v == '_-' then
         target[ability_k] = nil
       else
@@ -455,12 +455,12 @@ CozyStats.assign_ability = function(target, ability, depth)
   end
 end
 
-CozyStats.get_current_history_hand = function()
-  if CozyStats.RUN_HISTORY and CozyStats.RUN_HISTORY[G.SETTINGS.profile] and CozyStats.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
-    and CozyStats.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante]
-    and CozyStats.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante].blinds[chosen_play.blind]
-    and CozyStats.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante].blinds[chosen_play.blind].hands[chosen_play.hand]
+Jokergram.get_current_history_hand = function()
+  if Jokergram.RUN_HISTORY and Jokergram.RUN_HISTORY[G.SETTINGS.profile] and Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
+    and Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante]
+    and Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante].blinds[chosen_play.blind]
+    and Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante].blinds[chosen_play.blind].hands[chosen_play.hand]
   then
-    return CozyStats.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante].blinds[chosen_play.blind].hands[chosen_play.hand]
+    return Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante].blinds[chosen_play.blind].hands[chosen_play.hand]
   end
 end

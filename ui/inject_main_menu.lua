@@ -37,7 +37,7 @@ create_UIBox_main_menu_buttons = function ()
     col = true,
     button = "slide_in_run_history",
     colour = HEX('7bcce3'),
-    label = {localize('cozystats_history_cap')},
+    label = {localize('Jokergram_history_cap')},
     scale = 0.45 * 1.2
   }))
   return orig

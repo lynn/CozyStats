@@ -15,7 +15,7 @@ pattern = '''          play_sound('card1')
 match_indent = true
 position = 'after'
 payload = '''
-          if CozyStats then CozyStats.record_purchase(c1, c1.cost) end
+          if Jokergram then Jokergram.record_purchase(c1, c1.cost) end
 '''
 
 ## Hook into card sales - after money is given
@@ -26,7 +26,7 @@ pattern = '''        ease_dollars(self.sell_cost)'''
 match_indent = true
 position = 'after'
 payload = '''
-if CozyStats then CozyStats.record_sale(self, self.sell_cost) end
+if Jokergram then Jokergram.record_sale(self, self.sell_cost) end
 '''
 
 ## Hook into shop rerolls - after cost is charged
@@ -41,5 +41,5 @@ pattern = '''    if G.GAME.current_round.reroll_cost > 0 then
 match_indent = true
 position = 'after'
 payload = '''
-if CozyStats then CozyStats.record_reroll(G.GAME.current_round.reroll_cost) end
+if Jokergram then Jokergram.record_reroll(G.GAME.current_round.reroll_cost) end
 '''

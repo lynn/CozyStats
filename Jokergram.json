@@ -1,0 +1,14 @@
+{
+  "id": "Jokergram",
+  "name": "Jokergram",
+  "author": ["NoxZet", "lynn"],
+  "display_name": "Jokergram",
+  "description": "Generate a shareable summary of Balatro games.",
+  "prefix": "Jokergram",
+  "main_file": "main.lua",
+  "priority": 0,
+  "badge_colour": "684296",
+  "badge_text_colour": "CFC2FF",
+  "version": "1.0",
+  "dependencies": []
+}

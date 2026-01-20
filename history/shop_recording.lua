@@ -1,11 +1,11 @@
 -- Shop event recording functions
 
 -- Initialize shop events array for current ante
-CozyStats.ensure_shop_events = function()
-  if not CozyStats.RUN_HISTORY then CozyStats.RUN_HISTORY = {} end
-  if not CozyStats.RUN_HISTORY[G.SETTINGS.profile] then CozyStats.RUN_HISTORY[G.SETTINGS.profile] = {} end
+Jokergram.ensure_shop_events = function()
+  if not Jokergram.RUN_HISTORY then Jokergram.RUN_HISTORY = {} end
+  if not Jokergram.RUN_HISTORY[G.SETTINGS.profile] then Jokergram.RUN_HISTORY[G.SETTINGS.profile] = {} end
 
-  local current_run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][#CozyStats.RUN_HISTORY[G.SETTINGS.profile]]
+  local current_run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]]
   if not current_run or current_run == false then
     return nil
   end
@@ -33,8 +33,8 @@ CozyStats.ensure_shop_events = function()
 end
 
 -- Record a purchase
-CozyStats.record_purchase = function(card, cost)
-  local shop_events = CozyStats.ensure_shop_events()
+Jokergram.record_purchase = function(card, cost)
+  local shop_events = Jokergram.ensure_shop_events()
   if not shop_events then return end
 
   local card_type = 'unknown'
@@ -60,17 +60,17 @@ CozyStats.record_purchase = function(card, cost)
 
   table.insert(shop_events, {
     action = 'purchase',
-    card = CozyStats.serialize_card(card),
+    card = Jokergram.serialize_card(card),
     card_type = card_type,
     cost = cost
   })
 
-  CozyStats.save_run_history(G.SETTINGS.profile)
+  Jokergram.save_run_history(G.SETTINGS.profile)
 end
 
 -- Record a sale
-CozyStats.record_sale = function(card, value)
-  local shop_events = CozyStats.ensure_shop_events()
+Jokergram.record_sale = function(card, value)
+  local shop_events = Jokergram.ensure_shop_events()
   if not shop_events then return end
 
   local card_type = 'unknown'
@@ -92,17 +92,17 @@ CozyStats.record_sale = function(card, value)
 
   table.insert(shop_events, {
     action = 'sell',
-    card = CozyStats.serialize_card(card),
+    card = Jokergram.serialize_card(card),
     card_type = card_type,
     value = value
   })
 
-  CozyStats.save_run_history(G.SETTINGS.profile)
+  Jokergram.save_run_history(G.SETTINGS.profile)
 end
 
 -- Record a reroll
-CozyStats.record_reroll = function(cost)
-  local shop_events = CozyStats.ensure_shop_events()
+Jokergram.record_reroll = function(cost)
+  local shop_events = Jokergram.ensure_shop_events()
   if not shop_events then return end
 
   table.insert(shop_events, {
@@ -110,5 +110,5 @@ CozyStats.record_reroll = function(cost)
     cost = cost
   })
 
-  CozyStats.save_run_history(G.SETTINGS.profile)
+  Jokergram.save_run_history(G.SETTINGS.profile)
 end

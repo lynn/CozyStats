@@ -1,7 +1,7 @@
 -- JSON export functionality
 
 -- Convert a Lua value to JSON string (minified)
-CozyStats.to_json = function(value)
+Jokergram.to_json = function(value)
   if value == nil then
     return "null"
   elseif type(value) == "boolean" then
@@ -40,7 +40,7 @@ CozyStats.to_json = function(value)
       end
       local result = "["
       for i = 1, max_index do
-        result = result .. CozyStats.to_json(value[i])
+        result = result .. Jokergram.to_json(value[i])
         if i < max_index then
           result = result .. ","
         end
@@ -71,8 +71,8 @@ CozyStats.to_json = function(value)
       end)
 
       for i, k in ipairs(keys) do
-        local key_str = type(k) == "string" and CozyStats.to_json(k) or '"' .. tostring(k) .. '"'
-        result = result .. key_str .. ":" .. CozyStats.to_json(value[k])
+        local key_str = type(k) == "string" and Jokergram.to_json(k) or '"' .. tostring(k) .. '"'
+        result = result .. key_str .. ":" .. Jokergram.to_json(value[k])
         if i < #keys then
           result = result .. ","
         end
@@ -86,7 +86,7 @@ CozyStats.to_json = function(value)
 end
 
 -- Get a sanitized filename component from deck name
-CozyStats.sanitize_filename = function(str)
+Jokergram.sanitize_filename = function(str)
   -- Remove/replace characters that are problematic in filenames
   str = str:gsub("[/\\:*?\"<>|]", "_")
   str = str:gsub("%s+", "_")
@@ -94,14 +94,14 @@ CozyStats.sanitize_filename = function(str)
 end
 
 -- Generate filename for JSON log
-CozyStats.generate_json_filename = function(run_record)
+Jokergram.generate_json_filename = function(run_record)
   local timestamp = os.date("%Y%m%d-%H%M%S")
 
   -- Get deck name from the run record name (e.g., "Red Deck #1" -> "Red_Deck")
   local deck_name = run_record.name or "Unknown"
   -- Remove the run number suffix (e.g., " #1")
   deck_name = deck_name:gsub("%s*#%d+$", "")
-  deck_name = CozyStats.sanitize_filename(deck_name)
+  deck_name = Jokergram.sanitize_filename(deck_name)
 
   -- Get stake name
   local stake = "nostake"
@@ -114,7 +114,7 @@ CozyStats.generate_json_filename = function(run_record)
 end
 
 -- Export a run to JSON file
-CozyStats.export_run_to_json = function(run_record, profile)
+Jokergram.export_run_to_json = function(run_record, profile)
   if not run_record or run_record == false then
     return
   end
@@ -127,19 +127,19 @@ CozyStats.export_run_to_json = function(run_record, profile)
   end
 
   -- Generate filename
-  local filename = CozyStats.generate_json_filename(run_record)
+  local filename = Jokergram.generate_json_filename(run_record)
   local filepath = logs_dir .. "/" .. filename
 
   -- Convert to JSON (minified)
-  local json_str = CozyStats.to_json(run_record)
+  local json_str = Jokergram.to_json(run_record)
 
   -- Write file
   local success, message = love.filesystem.write(filepath, json_str)
 
   if success then
-    sendInfoMessage("[CozyStats] Exported run to " .. filepath)
+    sendInfoMessage("[Jokergram] Exported run to " .. filepath)
   else
-    sendInfoMessage("[CozyStats] Failed to export run: " .. tostring(message))
+    sendInfoMessage("[Jokergram] Failed to export run: " .. tostring(message))
   end
 
   return success

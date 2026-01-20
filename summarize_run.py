@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Balatro CozyStats Run Summarizer
+Balatro Jokergram Run Summarizer
 Displays a colorful, compact summary of a game run from JSON logs.
 """
 

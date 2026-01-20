@@ -12,11 +12,11 @@ pattern = '''            if game_over then
 match_indent = true
 position = 'after'
 payload = '''
-                if CozyStats then
-                    if CozyStats.RUN_HISTORY and CozyStats.RUN_HISTORY[G.SETTINGS.profile] then
-                        local current_run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][#CozyStats.RUN_HISTORY[G.SETTINGS.profile]]
+                if Jokergram then
+                    if Jokergram.RUN_HISTORY and Jokergram.RUN_HISTORY[G.SETTINGS.profile] then
+                        local current_run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]]
                         if current_run and current_run ~= false then
-                            CozyStats.export_run_to_json(current_run, G.SETTINGS.profile)
+                            Jokergram.export_run_to_json(current_run, G.SETTINGS.profile)
                         end
                     end
                 end
@@ -33,11 +33,11 @@ pattern = '''            if G.GAME.round_resets.ante == G.GAME.win_ante and G.GA
 match_indent = true
 position = 'after'
 payload = '''
-            if game_won and CozyStats then
-                if CozyStats.RUN_HISTORY and CozyStats.RUN_HISTORY[G.SETTINGS.profile] then
-                    local current_run = CozyStats.RUN_HISTORY[G.SETTINGS.profile][#CozyStats.RUN_HISTORY[G.SETTINGS.profile]]
+            if game_won and Jokergram then
+                if Jokergram.RUN_HISTORY and Jokergram.RUN_HISTORY[G.SETTINGS.profile] then
+                    local current_run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]]
                     if current_run and current_run ~= false then
-                        CozyStats.export_run_to_json(current_run, G.SETTINGS.profile)
+                        Jokergram.export_run_to_json(current_run, G.SETTINGS.profile)
                     end
                 end
             end

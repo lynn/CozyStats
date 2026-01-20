@@ -1,4 +1,4 @@
-CozyStats.create_text_input = function (args)
+Jokergram.create_text_input = function (args)
   local text_holder = {text=args.ref_table and args.ref_table[args.ref_value] or 'REF_TABLE ERROR'}
   local text_node = {n=G.UIT.T, config={
     ref_table = text_holder, ref_value = 'text', no_recalc = true,
@@ -19,8 +19,8 @@ CozyStats.create_text_input = function (args)
       minh=args.minh or 0.5,
       r=args.r or 0.1,
       colour=args.colour or G.C.RED,
-      button='cozystats_text_click',
-      func='cozystats_text_box'
+      button='Jokergram_text_click',
+      func='Jokergram_text_box'
     },
     nodes={text_node}
   }
@@ -48,7 +48,7 @@ G.FUNCS.text_input_key = function(args)
       local corpus = ' 1234567890-=;\',./!@#$%^&*()_+:"<>?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
       local lower_ext = '1234567890-=;\',./'
       local upper_ext = '!@#$%^&*()_+:"<>?'
-      if string.find(lower_ext, args.key) and args.caps then 
+      if string.find(lower_ext, args.key) and args.caps then
         args.key = string.sub(string.sub(upper_ext,string.find(lower_ext, args.key)), 0, 1)
       end
       if string.len(args.key) == 1 and string.find(corpus, args.key, 1, true) then
@@ -60,14 +60,14 @@ G.FUNCS.text_input_key = function(args)
   end
 end
 
-G.FUNCS.cozystats_text_click = function(e)
+G.FUNCS.Jokergram_text_click = function(e)
   if G.CONTROLLER.text_input_hook ~= e then
     e.config.current_text = e.config.cozy_ref_table[e.config.cozy_ref_value]
     G.CONTROLLER.text_input_hook = e
   end
 end
 
-G.FUNCS.cozystats_text_box = function(e)
+G.FUNCS.Jokergram_text_box = function(e)
   if not e.config.default_colour then e.config.default_colour = e.config.colour end
   if G.CONTROLLER.text_input_hook == e then -- if hooked, update color and current text
     if not e.config.was_hooked then

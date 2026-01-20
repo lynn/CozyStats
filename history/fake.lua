@@ -1,6 +1,6 @@
-CozyStats.init_fake_history = function()
-  CozyStats.RUN_HISTORY = {}
-  CozyStats.RUN_HISTORY[G.SETTINGS.profile] = {
+Jokergram.init_fake_history = function()
+  Jokergram.RUN_HISTORY = {}
+  Jokergram.RUN_HISTORY[G.SETTINGS.profile] = {
     {
       name='Blue #2', seed='ASDFJK', ante_reached=9, high_score=1900, stake=2,
       antes={
