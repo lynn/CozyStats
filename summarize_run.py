@@ -58,14 +58,21 @@ def summarize_run(run_data, console=None):
     for ante_num, ante in enumerate(run_data.get('antes', []), start=1):
         output(console, f"━━━ Ante {ante_num} ━━━", style="bold yellow")
 
-        # Blinds
-        for blind in ante.get('blinds', []):
-            summarize_blind(blind, console)
+        # Process phases in order (shop → blind → shop → blind → shop → blind)
+        for phase in ante.get('phases', []):
+            phase_type = phase.get('type')
 
-        # Shop events
-        shop_events = ante.get('shop_events', [])
-        if shop_events:
-            summarize_shop(shop_events, console)
+            if phase_type == 'blind':
+                summarize_blind(phase, console)
+            elif phase_type == 'shop':
+                shop_events = phase.get('events', [])
+                if shop_events:
+                    summarize_shop(shop_events, console)
+
+            # Show joker events if any
+            joker_events = phase.get('joker_events', [])
+            if joker_events:
+                summarize_joker_events(joker_events, console)
 
         output(console, "")
 
@@ -137,6 +144,31 @@ def summarize_shop(shop_events, console=None):
 
     if parts:
         output(console, f"  🛒 Shop: {' | '.join(parts)}", style="magenta")
+
+
+def summarize_joker_events(joker_events, console=None):
+    """Summarize joker additions and removals."""
+    additions = []
+    removals = []
+
+    for event in joker_events:
+        action = event.get('action')
+        card = event.get('card', {})
+        joker_name = format_joker_name(card.get('k', '?'))
+
+        if action == 'added':
+            additions.append(joker_name)
+        elif action == 'removed':
+            removals.append(joker_name)
+
+    parts = []
+    if additions:
+        parts.append(f"+{', '.join(additions)}")
+    if removals:
+        parts.append(f"-{', '.join(removals)}")
+
+    if parts:
+        output(console, f"    🃏 Jokers: {' | '.join(parts)}", style="green")
 
 
 def format_blind_name(blind_key):

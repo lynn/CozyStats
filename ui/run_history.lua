@@ -21,6 +21,27 @@ local current_hand_info_table = {
 
 -- TODO ante 0 and skipped antes?
 
+-- Helper functions for phase-based structure
+Jokergram.get_blind_phases = function(ante_record)
+  local blind_phases = {}
+  if ante_record and ante_record.phases then
+    for _, phase in ipairs(ante_record.phases) do
+      if phase.type == 'blind' then
+        table.insert(blind_phases, phase)
+      end
+    end
+  end
+  return blind_phases
+end
+
+Jokergram.get_blind_phase_by_index = function(run, ante, blind_index)
+  if not run or not run.antes or not run.antes[ante] then
+    return nil
+  end
+  local blind_phases = Jokergram.get_blind_phases(run.antes[ante])
+  return blind_phases[blind_index]
+end
+
 G.FUNCS.slide_in_run_history = function()
   --Jokergram.init_fake_history() -- debug testing values
   if G.STATE ~= G.STATES.MENU then return end
@@ -190,10 +211,12 @@ G.FUNCS.run_hand_pager_button = function(e)
   local parameter = e.config.cozy_parameter
   local run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
   if not run or chosen_play.ante_count == 0 then return end
+  local blind_phases = Jokergram.get_blind_phases(run.antes[chosen_play.ante])
+  local current_blind = blind_phases[chosen_play.blind]
   for _, type in ipairs({
     {name='ante', id_name='ante_id', count=#chosen_play.ante_names, reset=function() chosen_play.blind=1; chosen_play.hand=1 end},
-    {name='blind', id_name='blind', count=#run.antes[chosen_play.ante].blinds, reset=function() chosen_play.hand=1 end},
-    {name='hand', id_name='hand', count=#run.antes[chosen_play.ante].blinds[chosen_play.blind].hands}
+    {name='blind', id_name='blind', count=#blind_phases, reset=function() chosen_play.hand=1 end},
+    {name='hand', id_name='hand', count=current_blind and #current_blind.hands or 0}
   }) do
     if parameter == type.name..'_l' then
       if chosen_play[type.id_name] <= 1 then
@@ -224,9 +247,11 @@ G.FUNCS.update_run_hand_pager = function(e)
   e.states.visible = not not (Jokergram.get_current_history_hand()) -- if we can get it from history, we're in valid state
   if e.states.visible then
     local run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
+    local blind_phases = Jokergram.get_blind_phases(run.antes[chosen_play.ante])
+    local current_blind = blind_phases[chosen_play.blind]
     paging_table.ante = localize('k_ante')..' '..chosen_play.ante..'/'..chosen_play.ante_max
-    paging_table.blind = localize('k_run_history_blind')..' '..chosen_play.blind..'/'..#run.antes[chosen_play.ante].blinds
-    paging_table.hand = localize('k_run_history_hand')..' '..chosen_play.hand..'/'..#run.antes[chosen_play.ante].blinds[chosen_play.blind].hands
+    paging_table.blind = localize('k_run_history_blind')..' '..chosen_play.blind..'/'..#blind_phases
+    paging_table.hand = localize('k_run_history_hand')..' '..chosen_play.hand..'/'.. (current_blind and #current_blind.hands or 0)
   end
 end
 
@@ -456,11 +481,16 @@ Jokergram.assign_ability = function(target, ability, depth)
 end
 
 Jokergram.get_current_history_hand = function()
-  if Jokergram.RUN_HISTORY and Jokergram.RUN_HISTORY[G.SETTINGS.profile] and Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
-    and Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante]
-    and Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante].blinds[chosen_play.blind]
-    and Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante].blinds[chosen_play.blind].hands[chosen_play.hand]
-  then
-    return Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run].antes[chosen_play.ante].blinds[chosen_play.blind].hands[chosen_play.hand]
+  if not (Jokergram.RUN_HISTORY and Jokergram.RUN_HISTORY[G.SETTINGS.profile] and Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run]) then
+    return nil
   end
+
+  local run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][chosen_run]
+  local blind_phase = Jokergram.get_blind_phase_by_index(run, chosen_play.ante, chosen_play.blind)
+
+  if blind_phase and blind_phase.hands and blind_phase.hands[chosen_play.hand] then
+    return blind_phase.hands[chosen_play.hand]
+  end
+
+  return nil
 end

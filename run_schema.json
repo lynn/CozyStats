@@ -38,37 +38,49 @@
   "definitions": {
     "ante": {
       "type": "object",
-      "required": ["blinds", "shop_events"],
+      "required": ["phases"],
       "properties": {
-        "blinds": {
+        "phases": {
           "type": "array",
-          "description": "Blind records for this ante (typically 3: small, big, boss)",
+          "description": "Sequence of game phases in this ante (shop, small blind, shop, big blind, shop, boss blind). Ante 1 starts with small blind.",
           "items": {
-            "$ref": "#/definitions/blind"
-          }
-        },
-        "shop_events": {
-          "type": "array",
-          "description": "Shop actions taken during this ante",
-          "items": {
-            "$ref": "#/definitions/shop_event"
+            "$ref": "#/definitions/phase"
           }
         }
       }
     },
-    "blind": {
+    "phase": {
       "type": "object",
-      "required": ["blind", "hands"],
+      "required": ["type"],
       "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["shop", "blind"],
+          "description": "Phase type"
+        },
         "blind": {
           "type": "string",
-          "description": "Blind key identifier (e.g., 'bl_small', 'bl_big', 'bl_hook', 'bl_pillar')"
+          "description": "Blind key identifier (e.g., 'bl_small', 'bl_big', 'bl_hook', 'bl_pillar'). Only present for blind phases."
         },
         "hands": {
           "type": "array",
-          "description": "Hand-by-hand play records for this blind",
+          "description": "Hand-by-hand play records. Only present for blind phases.",
           "items": {
             "$ref": "#/definitions/hand"
+          }
+        },
+        "events": {
+          "type": "array",
+          "description": "Shop actions (purchases, sells, rerolls). Only present for shop phases.",
+          "items": {
+            "$ref": "#/definitions/shop_event"
+          }
+        },
+        "joker_events": {
+          "type": "array",
+          "description": "Joker additions and removals during this phase",
+          "items": {
+            "$ref": "#/definitions/joker_event"
           }
         }
       }
@@ -154,6 +166,27 @@
           "type": "integer",
           "description": "Sell value received",
           "minimum": 0
+        }
+      }
+    },
+    "joker_event": {
+      "type": "object",
+      "required": ["action", "card"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": ["added", "removed"],
+          "description": "Type of joker event"
+        },
+        "card": {
+          "$ref": "#/definitions/joker_card",
+          "description": "The joker that was added or removed"
+        },
+        "joker_count": {
+          "type": "integer",
+          "description": "Number of jokers after this event",
+          "minimum": 0,
+          "maximum": 10
         }
       }
     },

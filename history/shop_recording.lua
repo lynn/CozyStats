@@ -1,15 +1,7 @@
 -- Shop event recording functions
 
--- Initialize shop events array for current ante
-Jokergram.ensure_shop_events = function()
-  if not Jokergram.RUN_HISTORY then Jokergram.RUN_HISTORY = {} end
-  if not Jokergram.RUN_HISTORY[G.SETTINGS.profile] then Jokergram.RUN_HISTORY[G.SETTINGS.profile] = {} end
-
-  local current_run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]]
-  if not current_run or current_run == false then
-    return nil
-  end
-
+-- Get current shop phase events array
+Jokergram.get_current_shop_events = function()
   if not G.GAME or not G.GAME.round_resets then
     return nil
   end
@@ -19,22 +11,13 @@ Jokergram.ensure_shop_events = function()
     return nil
   end
 
-  -- Ensure ante record exists
-  if not current_run.antes[ante] then
-    current_run.antes[ante] = {blinds = {}, shop_events = {}}
-  end
-
-  -- Ensure shop_events array exists at ante level
-  if not current_run.antes[ante].shop_events then
-    current_run.antes[ante].shop_events = {}
-  end
-
-  return current_run.antes[ante].shop_events
+  local shop_phase = Jokergram.get_current_shop_phase(ante)
+  return shop_phase and shop_phase.events or nil
 end
 
 -- Record a purchase
 Jokergram.record_purchase = function(card, cost)
-  local shop_events = Jokergram.ensure_shop_events()
+  local shop_events = Jokergram.get_current_shop_events()
   if not shop_events then return end
 
   local card_type = 'unknown'
@@ -70,7 +53,7 @@ end
 
 -- Record a sale
 Jokergram.record_sale = function(card, value)
-  local shop_events = Jokergram.ensure_shop_events()
+  local shop_events = Jokergram.get_current_shop_events()
   if not shop_events then return end
 
   local card_type = 'unknown'
@@ -102,7 +85,7 @@ end
 
 -- Record a reroll
 Jokergram.record_reroll = function(cost)
-  local shop_events = Jokergram.ensure_shop_events()
+  local shop_events = Jokergram.get_current_shop_events()
   if not shop_events then return end
 
   table.insert(shop_events, {

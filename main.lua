@@ -128,6 +128,7 @@ Jokergram.include("history/file.lua") -- save, reset, load run history
 Jokergram.include("history/json_export.lua") -- JSON export functionality
 Jokergram.include("history/recording.lua") -- hooks to write game progress into history
 Jokergram.include("history/shop_recording.lua") -- hooks to write shop events into history
+Jokergram.include("history/joker_events.lua") -- hooks to track all joker additions/removals
 Jokergram.include("ui/run_history.lua") -- run history
 
 Jokergram.load_run_history(G.SETTINGS.profile)

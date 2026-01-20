@@ -108,6 +108,69 @@ Jokergram.get_new_run_record = function()
   }
 end
 
+-- Get or create current ante record
+Jokergram.get_current_ante_record = function(ante)
+  if not Jokergram.RUN_HISTORY then Jokergram.RUN_HISTORY = {} end
+  if not Jokergram.RUN_HISTORY[G.SETTINGS.profile] then Jokergram.RUN_HISTORY[G.SETTINGS.profile] = {} end
+  if not next(Jokergram.RUN_HISTORY[G.SETTINGS.profile]) then
+    table.insert(Jokergram.RUN_HISTORY[G.SETTINGS.profile], Jokergram.get_new_run_record())
+  elseif Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]] == false then
+    Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]] = Jokergram.get_new_run_record()
+  end
+
+  local current_run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]]
+  if not current_run.antes[ante] then
+    current_run.antes[ante] = {phases = {}}
+  end
+
+  return current_run.antes[ante]
+end
+
+-- Get or create current blind phase
+Jokergram.get_current_blind_phase = function(ante, blind_key)
+  local ante_record = Jokergram.get_current_ante_record(ante)
+
+  -- Check if last phase is this blind
+  if #ante_record.phases > 0 then
+    local last_phase = ante_record.phases[#ante_record.phases]
+    if last_phase.type == 'blind' and last_phase.blind == blind_key then
+      return last_phase
+    end
+  end
+
+  -- Create new blind phase
+  local new_phase = {
+    type = 'blind',
+    blind = blind_key,
+    hands = {},
+    joker_events = {}
+  }
+  table.insert(ante_record.phases, new_phase)
+  return new_phase
+end
+
+-- Get or create current shop phase
+Jokergram.get_current_shop_phase = function(ante)
+  local ante_record = Jokergram.get_current_ante_record(ante)
+
+  -- Check if last phase is a shop
+  if #ante_record.phases > 0 then
+    local last_phase = ante_record.phases[#ante_record.phases]
+    if last_phase.type == 'shop' then
+      return last_phase
+    end
+  end
+
+  -- Create new shop phase
+  local new_phase = {
+    type = 'shop',
+    events = {},
+    joker_events = {}
+  }
+  table.insert(ante_record.phases, new_phase)
+  return new_phase
+end
+
 -- makes sure last element of run history is false - either keep if it already has false, or insert new
 Jokergram.mark_new_run_record = function()
   if not Jokergram.RUN_HISTORY then Jokergram.RUN_HISTORY = {} end
@@ -118,32 +181,10 @@ Jokergram.mark_new_run_record = function()
   end
 end
 
--- get the current blind - initiate new run if necessary (new save or new run was marked)
+-- DEPRECATED: Use get_current_blind_phase instead
+-- Kept for compatibility during transition
 Jokergram.get_current_blind_record = function(ante, blind)
-  if not Jokergram.RUN_HISTORY then Jokergram.RUN_HISTORY = {} end
-  if not Jokergram.RUN_HISTORY[G.SETTINGS.profile] then Jokergram.RUN_HISTORY[G.SETTINGS.profile] = {} end
-  if not next(Jokergram.RUN_HISTORY[G.SETTINGS.profile]) then
-    table.insert(Jokergram.RUN_HISTORY[G.SETTINGS.profile], Jokergram.get_new_run_record())
-  elseif Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]] == false then
-    Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]] = Jokergram.get_new_run_record()
-  end
-  local current_run = Jokergram.RUN_HISTORY[G.SETTINGS.profile][#Jokergram.RUN_HISTORY[G.SETTINGS.profile]]
-  if not current_run.antes[ante] then
-    current_run.antes[ante] = {blinds = {}, shop_events = {}}
-  elseif not current_run.antes[ante].shop_events then
-    current_run.antes[ante].shop_events = {}
-  end
-  -- identical key
-  if next(current_run.antes[ante].blinds) and current_run.antes[ante].blinds[#current_run.antes[ante].blinds].blind == blind then
-    return current_run.antes[ante].blinds[#current_run.antes[ante].blinds]
-  -- changed key or no run
-  else
-    table.insert(current_run.antes[ante].blinds, {
-      blind = blind,
-      hands = {}
-    })
-    return current_run.antes[ante].blinds[#current_run.antes[ante].blinds]
-  end
+  return Jokergram.get_current_blind_phase(ante, blind)
 end
 
 Jokergram.hand_finalized = function(mult, chip, scoring_hand, hand_name)
